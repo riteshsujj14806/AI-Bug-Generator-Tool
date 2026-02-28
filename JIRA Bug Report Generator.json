@@ -1,0 +1,117 @@
+{
+  "name": "JIRA Bug Report Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "0a4433f4-8797-4f76-8ca4-392f9718eabd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an expert QA Engineer. Your task is to analyze raw error logs and convert them into a structured bug report.\n\nRequired Format:\n\nTitle: Concise summary of the error.\n\nSeverity: [Critical/High/Medium/Low] based on log impact.\n\nSteps to Reproduce: Inferred from the stack trace or log context.\n\nExpected Result: What the system should have done.\n\nActual Result: The specific error/exception caught.\n\nConstraint: Use ONLY the log data provided. If a specific field (like steps to reproduce) cannot be determined from the log, mark it as [UNKNOWN]. Do not hallucinate external details."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        160
+      ],
+      "id": "6fa5ab15-aeb1-4ab6-a424-3872c81cf6f2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "maxTokensToSample": 800,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        288,
+        368
+      ],
+      "id": "2585833b-5a6f-466a-9f61-20378a75864e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "m7oqvxzkhv5qLsAJ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        160
+      ],
+      "id": "803ec17f-bdf1-4595-927d-4da1abd3311e",
+      "name": "error_log",
+      "webhookId": "174fd7dc-969d-41b3-af33-2ac65fe28604"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "error_log": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bfa0495c-b8c4-4b27-baac-392863171a30",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "da32f6b169307989fcc2907be1a1da07e3f89d55b43dcfb3156cd542a05488f4"
+  },
+  "id": "Qn0Y7CuL4qL2leFn",
+  "tags": []
+}
